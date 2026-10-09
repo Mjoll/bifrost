@@ -20,6 +20,7 @@ pub enum Error {
   QueueClosed,
   StreamFormatChange,
   CorruptStream,
+  Interrupted,
 }
 
 impl From<bifrost::Error> for Error {
@@ -30,6 +31,7 @@ impl From<bifrost::Error> for Error {
       bifrost::Error::Timeout => Error::Timeout,
       bifrost::Error::QueueClosed => Error::QueueClosed,
       bifrost::Error::OutOfMemory => Error::OutOfMemory,
+      bifrost::Error::Interrupted => Error::Interrupted,
       other => Error::ShmError(other),
     }
   }
