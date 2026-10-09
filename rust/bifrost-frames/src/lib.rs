@@ -18,6 +18,7 @@ mod frame;
 pub use frame::{
   AudioFrameMut,
   AudioFrameRef,
+  InterruptController,
   Frame,
   FrameCache,
   FrameLock,
@@ -28,5 +29,8 @@ pub use frame::{
 };
 
 mod stream;
-pub use stream::Stream;
+pub use stream::{
+  AsyncStream,
+  Stream,
+};
 

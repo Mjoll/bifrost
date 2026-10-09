@@ -7,6 +7,7 @@ use std::{
 use super::{
   delete_shm,
   Error,
+  InterruptController,
   Name,
   NameQueue,
   Shm,
@@ -70,6 +71,12 @@ impl<T: ShmData> Queue<T> {
     interval: Duration,
   ) {
     self.name_queue.register_interrupt_callback(callback, interval)
+  }
+
+  pub fn make_interrupt_controller(
+    &mut self
+  ) -> Result<InterruptController, Error> {
+    self.name_queue.make_interrupt_controller()
   }
 
   pub fn clear_interrupt_callback(&mut self) {

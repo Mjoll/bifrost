@@ -29,6 +29,7 @@ enum BifrostStatus {
   BadFrameRate = 16,
   BadSampleRate = 17,
   Interrupted = 18,
+  AsyncStreamThreadDead = 19,
 }
 
 impl BifrostStatus {
@@ -53,6 +54,7 @@ impl BifrostStatus {
       16 => BifrostStatus::BadFrameRate,
       17 => BifrostStatus::BadSampleRate,
       18 => BifrostStatus::Interrupted,
+      19 => BifrostStatus::AsyncStreamThreadDead,
       _ => {
         return None;
       }
@@ -86,6 +88,7 @@ unsafe extern "C" fn bifrost_status_to_string(in_status: u32) -> *const i8 {
     BifrostStatus::BadFrameRate => c"Bad frame rate",
     BifrostStatus::BadSampleRate => c"Bad sample rate",
     BifrostStatus::Interrupted => c"Interrupted",
+    BifrostStatus::AsyncStreamThreadDead => c"Async stream thread died",
   };
 
   string.as_ptr()
@@ -111,6 +114,7 @@ impl From<bifrost_frames::Error> for BifrostStatus {
       BadFrameRate(..) => BifrostStatus::BadFrameRate,
       BadSampleRate(..) => BifrostStatus::BadSampleRate,
       Interrupted => BifrostStatus::Interrupted,
+      AsyncStreamThreadDead => BifrostStatus::AsyncStreamThreadDead,
     }
   }
 }
@@ -762,6 +766,7 @@ mod tests {
       BifrostStatus::BadFrameRate,
       BifrostStatus::BadSampleRate,
       BifrostStatus::Interrupted,
+      BifrostStatus::AsyncStreamThreadDead,
     ];
 
     let mut tested_values = HashSet::new();

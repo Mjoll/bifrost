@@ -28,6 +28,7 @@ enum BifrostStatus {
   BIFROST_STATUS_BAD_FRAME_RATE = 16,
   BIFROST_STATUS_BAD_SAMPLE_RATE = 17,
   BIFROST_STATUS_INTERRUPTED = 18,
+  BIFROST_STATUS_ASYNC_STREAM_THREAD_DEAD = 19,
 };
 
 const char* bifrost_status_to_string(enum BifrostStatus status);
