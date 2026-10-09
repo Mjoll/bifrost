@@ -187,6 +187,9 @@ impl<'t> QueueInternalRef<'t> {
           if was_full {
             self.slot_available.signal()?;
           }
+          if lock.empty() {
+            self.drained.signal()?;
+          }
           return Ok(Some(name));
         }
 
