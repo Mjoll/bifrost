@@ -44,12 +44,13 @@ use super::{
   Error,
   EventTrait,
   MutexTrait,
+  Name,
   PlatformTrait,
   ShmTrait,
 };
 
 pub struct LinuxShm {
-  name: String,
+  name: Name,
   #[allow(dead_code)] // Closed on Drop
   fd: OwnedFd,
   ptr: NonNull<c_void>,
@@ -58,15 +59,13 @@ pub struct LinuxShm {
 }
 
 impl LinuxShm {
-  fn create(name: &str, size: usize) -> Result<LinuxShm, Error> {
-    let name = name.to_string();
-
+  fn create(name: Name, size: usize) -> Result<LinuxShm, Error> {
     let Some(non_zero_size) = NonZeroUsize::new(size) else {
       return Err(Error::ZeroShmSize);
     };
 
     let fd = match shm_open(
-      name.as_str(),
+      name.to_str()?,
       OFlag::O_CREAT | OFlag::O_EXCL | OFlag::O_RDWR,
       Mode::S_IRUSR | Mode::S_IWUSR,
     ) {
@@ -109,11 +108,9 @@ impl LinuxShm {
   }
 
 
-  fn open(name: &str) -> Result<LinuxShm, Error> {
-    let name = name.to_string();
-
+  fn open(name: Name) -> Result<LinuxShm, Error> {
     let fd = match shm_open(
-        name.as_str(),
+        name.to_str()?,
         OFlag::O_RDWR, //Open read write
         Mode::S_IRUSR,
     ) {
@@ -167,10 +164,12 @@ impl Drop for LinuxShm {
     }
 
     if self.owner {
-      match shm_unlink(self.name.as_str()) {
-        Ok(_) => { },
-        Err(_) => {
-          eprintln!("bifrost: failed to unlink SHM");
+      if let Ok(name) = self.name.to_str() {
+        match shm_unlink(name) {
+          Ok(_) => { },
+          Err(_) => {
+            eprintln!("bifrost: failed to unlink SHM");
+          }
         }
       }
     }
@@ -572,11 +571,11 @@ impl PlatformTrait for LinuxPlatform {
   type Mutex<'m> = LinuxMutex<'m>;
   type Event<'e> = LinuxEvent<'e>;
 
-  fn create_shm(name: &str, size: usize) -> Result<Self::Shm, Error> {
+  fn create_shm(name: Name, size: usize) -> Result<Self::Shm, Error> {
     LinuxShm::create(name, size)
   }
 
-  fn open_shm(name: &str) -> Result<Self::Shm, Error> {
+  fn open_shm(name: Name) -> Result<Self::Shm, Error> {
     LinuxShm::open(name)
   }
 

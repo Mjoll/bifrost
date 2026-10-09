@@ -4,6 +4,7 @@ use crate::{
   Error,
   MemoryLayout,
   MemoryMappable,
+  Name,
   SlicerMut,
 };
 
@@ -44,8 +45,8 @@ pub trait PlatformTrait : 'static {
   type Mutex<'m> : MutexTrait<'m>;
   type Event<'e> : EventTrait<'e>;
 
-  fn create_shm(name: &str, size: usize) -> Result<Self::Shm, Error>;
-  fn open_shm(name: &str) -> Result<Self::Shm, Error>;
+  fn create_shm(name: Name, size: usize) -> Result<Self::Shm, Error>;
+  fn open_shm(name: Name) -> Result<Self::Shm, Error>;
 
   fn reborrow_mutex_mut<'b, 'm>(mutex: &'b mut Self::Mutex<'m>) -> Self::Mutex<'b>;
   fn reborrow_event_mut<'b, 'e>(event: &'b mut Self::Event<'e>) -> Self::Event<'b>;

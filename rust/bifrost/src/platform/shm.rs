@@ -1,5 +1,6 @@
 use super::{
   Error,
+  Name,
   PlatformTrait,
   ShmTrait,
 };
@@ -9,12 +10,12 @@ pub struct Shm<P: PlatformTrait> {
 }
 
 impl<P: PlatformTrait> Shm<P> {
-  pub fn new(name: &str, size: usize) -> Result<Shm<P>, Error> {
+  pub fn new(name: Name, size: usize) -> Result<Shm<P>, Error> {
     let inner = P::create_shm(name, size)?;
     Ok(Shm { inner })
   }
 
-  pub fn open(name: &str) -> Result<Shm<P>, Error> {
+  pub fn open(name: Name) -> Result<Shm<P>, Error> {
     let inner = P::open_shm(name)?;
     Ok(Shm { inner })
   }

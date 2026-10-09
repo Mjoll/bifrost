@@ -38,6 +38,9 @@ pub enum Error {
   FailedToInitializeEvent,
   FailedToUpdateEventSignal,
   FailedToWaitForEvent,
+  QueueClosed,
+  NameTooLong,
+  Utf8Error,
 }
 
 impl From<bytemuck::PodCastError> for Error {

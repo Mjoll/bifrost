@@ -29,5 +29,10 @@ pub use four_cc::FourCC;
 mod shm;
 pub use shm::{
   delete_shm,
+  Name,
   Shm,
+  ShmData,
 };
+
+mod name_queue;
+pub use name_queue::NameQueue;
