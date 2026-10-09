@@ -9,4 +9,12 @@ pub enum Error {
   FailedToOpenShm,
   NegativeShmSize,
   MemoryMapFailed,
+  NotEnoughBytes,
+  ByteMuck(bytemuck::PodCastError),
+}
+
+impl From<bytemuck::PodCastError> for Error {
+  fn from(value: bytemuck::PodCastError) -> Self {
+    Error::ByteMuck(value)
+  }
 }
