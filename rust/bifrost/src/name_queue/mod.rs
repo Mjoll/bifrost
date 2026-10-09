@@ -90,6 +90,10 @@ impl NameQueue {
     Ok(new_queue)
   }
 
+  pub fn wait_until_drained(&mut self, timeout: Duration) -> Result<(), Error> {
+    self.shm.data()?.wait_until_drained(timeout)
+  }
+
   pub fn is_owner(&self) -> bool {
     self.shm.is_owner()
   }
@@ -108,7 +112,8 @@ impl NameQueue {
 struct QueueInternal {
   name_available: Event,
   slot_available: Event,
-  mutable: Mutex<QueueMutable>,
+  drained: Event,
+  mutable: Mutex< QueueMutable>,
 }
 
 impl QueueInternal {
@@ -116,6 +121,7 @@ impl QueueInternal {
     QueueInternal {
       name_available: Event::new(),
       slot_available: Event::new(),
+      drained: Event::new(),
       mutable: Mutex::new(QueueMutable::new(size)),
     }
   }
@@ -201,6 +207,9 @@ impl<'t> QueueInternalRef<'t> {
       if was_full {
         self.slot_available.signal()?;
       }
+      if lock.empty() {
+        self.drained.signal()?;
+      }
       return Ok(Some(name));
     }
     Ok(None)
@@ -215,10 +224,25 @@ impl<'t> QueueInternalRef<'t> {
     if lock.push(name) {
       if was_empty {
         self.name_available.signal()?;
+        self.drained.clear()?;
       }
       return Ok(true);
     } else {
       return Ok(false);
+    }
+  }
+
+  fn wait_until_drained(&mut self, timeout: Duration) -> Result<(), Error> {
+    let timeout = TotalTimeout::new(timeout);
+    loop {
+      {
+        let lock = self.mutable.lock_mut(MUTEX_TIMEOUT)?;
+        if lock.empty() {
+          return Ok(())
+        }
+        self.drained.clear()?;
+      }
+      self.drained.wait(timeout.remain()?)?;
     }
   }
 

@@ -56,6 +56,12 @@ pub trait PlatformTrait : 'static {
 
   fn reborrow_mutex_mut<'b, 'm>(mutex: &'b mut Self::Mutex<'m>) -> Self::Mutex<'b>;
   fn reborrow_event_mut<'b, 'e>(event: &'b mut Self::Event<'e>) -> Self::Event<'b>;
+
+  /**
+   *  Clean up all shared memory with the given prefix which is not referenced
+   *  by any process.
+   */
+  fn list_abandoned_shm_names(prefix: &str) -> Vec<Name>;
 }
 
 mod shm;
@@ -67,7 +73,12 @@ mod linux;
 
 #[cfg(target_os = "linux")]
 mod default {
-  use super::linux::LinuxPlatform as Platform;
+  use super::{
+    linux::LinuxPlatform as Platform,
+    Name,
+    PlatformTrait,
+  };
+
   pub type Shm = super::shm::Shm<Platform>;
   pub type Mutex<T> = super::mutex::Mutex<Platform, T>;
   pub type MutexMut<'m, T> = super::mutex::MutexMut<'m, Platform, T>;
@@ -77,9 +88,14 @@ mod default {
   pub type OwnedLockMut<'m, T> = super::mutex::OwnedLockMut<'m, Platform, T>;
   pub type Event = super::event::Event<Platform>;
   pub type EventMut<'e> = super::event::EventMut<'e, Platform>;
+
+  pub fn list_abandoned_shm_names(prefix: &str) -> Vec<Name> {
+    Platform::list_abandoned_shm_names(prefix)
+  }
 }
 
 pub use default::{
+  list_abandoned_shm_names,
   Event,
   EventMut,
   Shm,

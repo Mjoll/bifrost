@@ -15,6 +15,7 @@ pub use memory_mapping::{
 
 mod platform;
 pub use platform::{
+  list_abandoned_shm_names,
   Event,
   EventMut,
   Lock,
