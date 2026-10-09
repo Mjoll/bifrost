@@ -27,4 +27,8 @@ impl<P: PlatformTrait> Shm<P> {
   pub fn set_owner(&mut self, owner: bool) -> () {
     self.inner.set_owner(owner);
   }
+
+  pub fn is_owner(&self) -> bool {
+    self.inner.is_owner()
+  }
 }

@@ -187,6 +187,10 @@ impl ShmTrait for LinuxShm {
   fn set_owner(&mut self, owner: bool) -> () {
     self.owner = owner;
   }
+
+  fn is_owner(&self) -> bool {
+    self.owner
+  }
 }
 
 pub struct LinuxMutex<'m> {

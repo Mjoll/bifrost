@@ -42,7 +42,6 @@ pub struct CacheStats {
 
 pub struct Queue<T: ShmData> {
   name_queue: NameQueue,
-  owner: bool,
   _marker: PhantomData<T>,
 }
 
@@ -50,7 +49,6 @@ impl<T: ShmData> Queue<T> {
   pub fn new(queue_name: Name, size: usize) -> Result<Queue<T>, Error> {
     let queue = Queue {
       name_queue: NameQueue::new(queue_name, size)?,
-      owner: true,
       _marker: Default::default(),
     };
 
@@ -60,7 +58,6 @@ impl<T: ShmData> Queue<T> {
   pub fn open(queue_name: Name) -> Result<Queue<T>, Error> {
     let queue = Queue {
       name_queue: NameQueue::open(queue_name)?,
-      owner: false,
       _marker: Default::default(),
     };
 
@@ -190,15 +187,26 @@ impl<T: ShmData> Queue<T> {
   ) -> Result<Queue<T>, Error> {
     Ok(Queue {
       name_queue: self.name_queue.migrate(new_name, new_size)?,
-      owner: true,
       _marker: Default::default(),
     })
+  }
+
+  pub fn is_owner(&self) -> bool {
+    self.name_queue.is_owner()
+  }
+
+  pub fn release_ownership(&mut self) {
+    self.name_queue.release_ownership();
+  }
+
+  pub fn acquire_ownership(&mut self) {
+    self.name_queue.acquire_ownership();
   }
 }
 
 impl<T: ShmData> Drop for Queue<T> {
   fn drop(&mut self) {
-    if !self.owner {
+    if !self.name_queue.is_owner() {
       return;
     }
     if self.name_queue.close().is_err() {

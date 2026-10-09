@@ -11,6 +11,7 @@ use crate::{
 pub trait ShmTrait : 'static {
   fn as_slice_mut(&mut self) -> Result<&mut [u8], Error>;
   fn set_owner(&mut self, owner: bool) -> ();
+  fn is_owner(&self) -> bool;
 }
 
 pub trait MutexTrait<'m> : Sized {
