@@ -21,6 +21,8 @@ pub use platform::{
   LockMut,
   Mutex,
   MutexMut,
+  OwnedLock,
+  OwnedLockMut,
 };
 
 mod four_cc;

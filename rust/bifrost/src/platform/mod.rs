@@ -16,11 +16,16 @@ pub trait ShmTrait : 'static {
 pub trait MutexTrait<'m> : Sized {
   type Lock<'l> where Self: 'l;
   type LockMut<'l> where Self: 'l;
+  type OwnedLock;
+  type OwnedLockMut;
+
   fn memory_layout() -> MemoryLayout;
   fn initialize<'t>(slicer: SlicerMut<'t>) -> Result<SlicerMut<'t>, Error>;
   fn from_existing_mut(slicer: SlicerMut<'m>) -> Result<(SlicerMut<'m>, Self), Error>;
   fn lock<'l>(&'l mut self, timeout: Duration) -> Result<Self::Lock<'l>, Error>;
   fn lock_mut<'l>(&'l mut self, timeout: Duration) -> Result<Self::LockMut<'l>, Error>;
+  fn to_lock(self, timeout: Duration) -> Result<Self::OwnedLock, Error>;
+  fn to_lock_mut(self, timeout: Duration) -> Result<Self::OwnedLockMut, Error>;
 }
 
 /**
@@ -67,6 +72,8 @@ mod default {
   pub type MutexMut<'m, T> = super::mutex::MutexMut<'m, Platform, T>;
   pub type Lock<'m, 'l, T> = super::mutex::Lock<'l, 'm, Platform, T>;
   pub type LockMut<'m, 'l, T> = super::mutex::LockMut<'l, 'm, Platform, T>;
+  pub type OwnedLock<'m, T> = super::mutex::OwnedLock<'m, Platform, T>;
+  pub type OwnedLockMut<'m, T> = super::mutex::OwnedLockMut<'m, Platform, T>;
   pub type Event = super::event::Event<Platform>;
   pub type EventMut<'e> = super::event::EventMut<'e, Platform>;
 }
@@ -79,6 +86,8 @@ pub use default::{
   LockMut,
   Mutex,
   MutexMut,
+  OwnedLock,
+  OwnedLockMut,
 };
 
 #[cfg(test)]
