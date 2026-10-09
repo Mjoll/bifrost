@@ -1,25 +1,37 @@
 use crate::platform;
 
+use std::marker::PhantomData;
+
 use super::{
   Error,
+  MemoryMappable,
+  SlicerMut,
 };
 
-pub struct Shm {
+pub struct Shm<T: MemoryMappable> {
   shm: platform::Shm,
   name: String,
+  _marker: PhantomData<T>,
 }
 
-impl Shm {
-  pub fn new(name: &str, size: usize) -> Result<Shm, Error> {
-    let shm = platform::Shm::new(name, size)?;
+impl<T: MemoryMappable> Shm<T> {
+  pub fn new(name: &str, data: T) -> Result<Shm<T>, Error> {
+    let memory_layout = data.memory_layout();
+    let mut shm = platform::Shm::new(name, memory_layout.size)?;
 
-    Ok(Shm { shm, name: name.to_string() })
+    {
+      let data_mut = shm.as_slice_mut()?;
+      let slicer = SlicerMut::new(data_mut);
+      data.initialize(slicer)?;
+    }
+
+    Ok(Shm { shm, name: name.to_string(), _marker: Default::default() })
   }
 
-  pub fn open(name: &str) -> Result<Shm, Error> {
+  pub fn open(name: &str) -> Result<Shm<T>, Error> {
     let shm = platform::Shm::open(name)?;
 
-    Ok(Shm { shm, name: name.to_string() })
+    Ok(Shm { shm, name: name.to_string(), _marker: Default::default() })
   }
 
   pub fn name(&self) -> &str {
@@ -37,8 +49,11 @@ impl Shm {
 
   // TODO: Currently this is unsafe as shared memory is just that; shared.
   // We should not allow accessing the data without some sort of Mutex or lock.
-  pub fn data_mut(&mut self) -> Result<&mut [u8], Error> {
-    self.shm.as_slice_mut()
+  pub fn data_mut(&mut self) -> Result<T::Mut<'_>, Error> {
+    let data_mut = self.shm.as_slice_mut()?;
+    let slicer = SlicerMut::new(data_mut);
+    let (_slicer, mapped) = T::map_mut(slicer)?;
+    Ok(mapped)
   }
 }
 
