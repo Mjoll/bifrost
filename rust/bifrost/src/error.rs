@@ -35,6 +35,9 @@ pub enum Error {
   FailedToLockMutex,
   Timeout,
   SystemTimeError(SystemTimeError),
+  FailedToInitializeEvent,
+  FailedToUpdateEventSignal,
+  FailedToWaitForEvent,
 }
 
 impl From<bytemuck::PodCastError> for Error {

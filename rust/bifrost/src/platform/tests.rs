@@ -5,6 +5,7 @@ use std::{
 };
 
 use super::{
+  Event,
   Mutex,
   Error,
 };
@@ -21,6 +22,8 @@ pub fn test_locking() {
 
   #[derive(MemoryMappable)]
   struct Queue {
+    slot_available: Event,
+    value_available: Event,
     inner: Mutex<QueueMutable>,
   }
 
@@ -33,37 +36,47 @@ pub fn test_locking() {
     }
 
     fn pop(&mut self) -> Option<u32> {
-      // Since we don't have any synchronization primitives we just have to
-      // make due with a tight loop for now.
       loop {
         {
           let mut lock = self.inner.lock_mut(TIMEOUT).unwrap();
+          let was_full = lock.full();
           if let Some(value) = lock.pop() {
+            if was_full {
+              self.slot_available.signal().unwrap();
+            }
             return Some(value);
           }
           if lock.is_closed() {
             return None;
           }
+          self.value_available.clear().unwrap();
         }
+        self.value_available.wait(TIMEOUT).unwrap();
       }
     }
 
     fn push(&mut self, value: u32) {
-      // Since we don't have any synchronization primitives we just have to
-      // make due with a tight loop for now.
       loop {
         {
           let mut lock = self.inner.lock_mut(TIMEOUT).unwrap();
+          let was_empty = lock.empty();
           if lock.push(value) {
+            if was_empty {
+              self.value_available.signal().unwrap();
+            }
             break;
           }
+          self.slot_available.clear().unwrap();
         }
+        self.slot_available.wait(TIMEOUT).unwrap();
       }
     }
 
     fn close(&mut self) {
       let mut lock = self.inner.lock_mut(TIMEOUT).unwrap();
       lock.close();
+      // Signal consumers to wake up and see the is_closed value
+      self.value_available.signal().unwrap();
     }
   }
 
@@ -130,6 +143,8 @@ pub fn test_locking() {
   }
 
   let queue = Queue {
+    slot_available: Event::new(),
+    value_available: Event::new(),
     inner: Mutex::new(QueueMutable {
       closed: 0,
       read_head: 0,
