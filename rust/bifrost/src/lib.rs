@@ -14,6 +14,11 @@ pub use memory_mapping::{
 };
 
 mod platform;
+pub use platform::{
+  LockMut,
+  Mutex,
+  MutexMut,
+};
 
 mod four_cc;
 pub use four_cc::FourCC;
