@@ -15,6 +15,7 @@ pub use memory_mapping::{
 
 mod platform;
 pub use platform::{
+  Lock,
   LockMut,
   Mutex,
   MutexMut,
