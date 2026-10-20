@@ -15,6 +15,9 @@ pub use memory_mapping::{
 
 mod platform;
 
+mod four_cc;
+pub use four_cc::FourCC;
+
 mod shm;
 pub use shm::{
   delete_shm,
