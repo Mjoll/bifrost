@@ -1,3 +1,9 @@
+use std::fmt::{
+  self,
+  Display,
+  Formatter,
+};
+
 use bytemuck::{
   Pod,
   Zeroable,
@@ -21,6 +27,12 @@ impl Fraction {
   }
 }
 
+impl Display for Fraction {
+  fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+    write!(f, "{}/{}", self.numerator, self.denominator)
+  }
+}
+
 pub const MAX_RESOLUTION_DIMENSION : u32 = 32 * 1024;
 
 #[derive(Pod, Zeroable, Copy, Clone, PartialEq, Eq, Debug)]
@@ -29,6 +41,18 @@ pub struct Resolution {
   pub width: u32,
   pub height: u32,
   pub pixel_aspect_ratio: Fraction,
+}
+
+impl Display for Resolution {
+  fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+    write!(
+      f,
+      "{}x{} [{}]",
+      self.width,
+      self.height,
+      self.pixel_aspect_ratio,
+    )
+  }
 }
 
 impl Resolution {
